@@ -20,11 +20,14 @@ Requirements: WordPress 6.4 or later, PHP 8.1 or later, the block editor.
 
 **Without Composer.** Download the release zip, unpack it into `wp-content/plugins/editor-ai-sidebar/` and activate "Editor AI Sidebar". The plugin carries its own autoloader and has no runtime dependencies.
 
-**With Composer.**
+**With Composer.** The package is not on Packagist yet (the listing is pending), so add this repository to your project first, then require it:
 
 ```sh
+composer config repositories.editor-ai-sidebar '{"type": "vcs", "url": "https://github.com/IndianOpinion/editor-ai-sidebar", "no-api": true}'
 composer require indianopinion/editor-ai-sidebar
 ```
+
+`"no-api": true` makes Composer read the repository with `git` (which must be installed) instead of the GitHub API, so the install works without a GitHub token. Without it, Composer stops once GitHub's limit of 60 anonymous API requests an hour is used up. The plugin has no runtime dependencies, so this is the only repository entry it needs. Once the package is on Packagist, the plain `composer require` line is enough and the repository entry can go.
 
 The package type is `wordpress-plugin`, so `composer/installers` (if your project uses it) places it in your plugins folder.
 

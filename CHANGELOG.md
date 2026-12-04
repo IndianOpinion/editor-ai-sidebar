@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- README: the Composer install now adds this repository as a `vcs` entry with `"no-api": true` first, because the package is not on Packagist yet; the plain `composer require` failed. The entry works without a GitHub token (#8).
+
 ## [0.1.0] - 2026-11-18
 
 ### Added
