@@ -20,13 +20,26 @@ Requirements: WordPress 6.4 or later, PHP 8.1 or later, the block editor.
 
 **Without Composer.** Download the release zip, unpack it into `wp-content/plugins/editor-ai-sidebar/` and activate "Editor AI Sidebar". The plugin carries its own autoloader and has no runtime dependencies.
 
-**With Composer.**
+**With Composer.** The package is not on Packagist yet (the listing is pending), so tell Composer where it lives first. The package type is `wordpress-plugin`, and Composer puts such a package in `vendor/`, where WordPress never loads it, unless the project uses [`composer/installers`](https://github.com/composer/installers). This package does not pull that in, so the project has to. Run these where your `composer.json` is (run `composer init` first if there is none):
 
 ```sh
+composer config repositories.editor-ai-sidebar '{"type": "vcs", "url": "https://github.com/IndianOpinion/editor-ai-sidebar", "no-api": true}'
+composer config allow-plugins.composer/installers true
+composer require composer/installers
 composer require indianopinion/editor-ai-sidebar
 ```
 
-The package type is `wordpress-plugin`, so `composer/installers` (if your project uses it) places it in your plugins folder.
+- `allow-plugins`: `composer/installers` is a Composer plugin, and Composer 2.2 and later refuse to run a plugin that `allow-plugins` does not list. Without that line, `composer require composer/installers` stops with "blocked by your allow-plugins config" when it cannot ask (CI, scripts, `--no-interaction`).
+- Where the plugin lands: `composer/installers` puts it in `wp-content/plugins/editor-ai-sidebar/` relative to `composer.json`. That is your site's plugins folder only when `composer.json` sits in the WordPress root (next to `wp-config.php`). If it sits elsewhere, say where the plugins folder is **before** requiring the plugin, with the path relative to `composer.json`, for example for WordPress in `web/`:
+
+  ```sh
+  composer config --json extra.installer-paths '{"web/wp-content/plugins/{$name}/": ["type:wordpress-plugin"]}'
+  ```
+
+  Bedrock and similar projects already set `installer-paths` and allow the plugin, so there only the first and last commands are needed.
+- `"no-api": true` makes Composer read the repository with `git` over HTTPS instead of the GitHub API, so the install works without a GitHub token. Without it, Composer stops once GitHub's limit of 60 anonymous API requests an hour is used up. The machine running Composer needs `git`.
+
+Then activate "Editor AI Sidebar" as usual. The plugin has no runtime dependencies and carries its own autoloader, so this is the only repository entry it needs and no `vendor/autoload.php` line is needed. Once the package is on Packagist, the `repositories` entry can go.
 
 **As a must-use plugin.** Copy the plugin folder to `wp-content/mu-plugins/editor-ai-sidebar/` and copy `mu-plugin/editor-ai-sidebar-loader.php` to `wp-content/mu-plugins/`. Must-use plugins never run activation hooks; the plugin creates its table on the first admin or REST request instead.
 
