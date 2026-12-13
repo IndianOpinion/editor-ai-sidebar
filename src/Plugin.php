@@ -16,6 +16,8 @@ final class Plugin
     public const VERSION = '0.1.0';
     public const CONTRACT_VERSIONS = [1];
     public const PURGE_HOOK = 'editor_ai_sidebar_purge';
+    /** Capability that repairs the schema and the purge event on admin_init. */
+    public const INSTALL_CAPABILITY = 'activate_plugins';
     public const HELP_URL = 'https://github.com/IndianOpinion/editor-ai-sidebar#writing-a-provider';
 
     private static ?self $instance = null;
@@ -117,13 +119,24 @@ final class Plugin
 
     public function onRestInit(): void
     {
-        $this->installForCurrentSite();
+        // The sidebar's own users need the table after an update, before an
+        // administrator has loaded wp-admin. Nobody else triggers the
+        // install, and only an administrator reschedules the purge.
+        if (current_user_can(self::viewCapability())) {
+            global $wpdb;
+            Schema::maybeInstall($wpdb);
+        }
         $this->rest()->register();
     }
 
     public function onAdminInit(): void
     {
-        $this->installForCurrentSite();
+        // admin_init also fires for admin-ajax.php and admin-post.php,
+        // logged in or not. Only a user who can manage plugins repairs the
+        // schema and the purge event; activation does it for everyone.
+        if (current_user_can(self::INSTALL_CAPABILITY)) {
+            $this->installForCurrentSite();
+        }
         (new AdminSettings($this))->register();
         Privacy::register();
     }

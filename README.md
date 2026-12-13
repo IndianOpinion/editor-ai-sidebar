@@ -41,7 +41,7 @@ composer require indianopinion/editor-ai-sidebar
 
 Then activate "Editor AI Sidebar" as usual. The plugin has no runtime dependencies and carries its own autoloader, so this is the only repository entry it needs and no `vendor/autoload.php` line is needed. Once the package is on Packagist, the `repositories` entry can go.
 
-**As a must-use plugin.** Copy the plugin folder to `wp-content/mu-plugins/editor-ai-sidebar/` and copy `mu-plugin/editor-ai-sidebar-loader.php` to `wp-content/mu-plugins/`. Must-use plugins never run activation hooks; the plugin creates its table on the first admin or REST request instead.
+**As a must-use plugin.** Copy the plugin folder to `wp-content/mu-plugins/editor-ai-sidebar/` and copy `mu-plugin/editor-ai-sidebar-loader.php` to `wp-content/mu-plugins/`. Must-use plugins never run activation hooks; the plugin creates its table and schedules its hourly purge the first time an administrator (a user with `activate_plugins`) loads wp-admin. A sidebar user's REST request also creates the table, but never schedules the purge.
 
 ## Quick start
 

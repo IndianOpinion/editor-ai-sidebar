@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The schema install and the hourly purge scheduling on `admin_init` now run only for a user with `activate_plugins`. `admin_init` also fires for anonymous `admin-ajax.php` and `admin-post.php` requests, so before this any visitor could trigger them, and a purge event an administrator had removed came back. On `rest_api_init`, only a user with the view capability triggers the schema install, and the purge is never scheduled there. Activation is unchanged (#19).
+
 ### Changed
 
 - README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` source with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's plugins folder rather than `vendor/`: allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root (#8).
