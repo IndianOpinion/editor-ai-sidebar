@@ -19,9 +19,28 @@ final class Uninstaller
                 self::cleanSite();
                 restore_current_blog();
             }
+            self::dropOrphanTables();
             return;
         }
         self::cleanSite();
+    }
+
+    /**
+     * Records tables of sites that were deleted while the plugin was not
+     * loaded: get_sites() no longer lists them, so the loop above misses
+     * them. Only names of the exact form <base prefix><site id>_<table>
+     * are dropped.
+     */
+    public static function dropOrphanTables(): void
+    {
+        global $wpdb;
+        $pattern = $wpdb->esc_like($wpdb->base_prefix) . '%' . $wpdb->esc_like('_' . Schema::TABLE);
+        $exact = '/^' . preg_quote($wpdb->base_prefix, '/') . '[0-9]+_' . preg_quote(Schema::TABLE, '/') . '$/';
+        foreach ($wpdb->get_col((string) $wpdb->prepare('SHOW TABLES LIKE %s', $pattern)) as $table) {
+            if (is_string($table) && preg_match($exact, $table) === 1) {
+                $wpdb->query((string) $wpdb->prepare('DROP TABLE IF EXISTS %i', $table));
+            }
+        }
     }
 
     public static function cleanSite(): void

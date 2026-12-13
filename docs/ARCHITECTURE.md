@@ -210,10 +210,15 @@ Every response from the namespace carries `Cache-Control: no-store` and
   declared, else the site locale as a BCP 47 tag.
 - **Multisite.** Settings, log, table and cron are per site. Network
   activation installs on every site; new sites install on
-  `wp_initialize_site` when the plugin is network-active.
+  `wp_initialize_site` when the plugin is network-active. Deleting a site
+  drops its table through core's `wpmu_drop_tables` filter, when the
+  plugin is loaded in the deleting request (network-active, must-use, or
+  active on the main site).
 - **Uninstall.** Deletes the settings, log and schema version options,
   every transient with the plugin prefix, the purge cron and the table, on
-  every site. Nothing a provider stored is touched.
+  every site. On a network it then drops any `<base prefix><id>_` table
+  left by a site deleted while the plugin was not loaded. Nothing a
+  provider stored is touched.
 
 ## Budgets
 

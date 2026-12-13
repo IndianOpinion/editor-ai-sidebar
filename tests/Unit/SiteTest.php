@@ -55,6 +55,50 @@ final class SiteTest extends TestCase
         self::assertStringContainsString('`wp_2_editor_ai_sidebar_records`', $db->queries[1]);
     }
 
+    public function testDeletingASiteDropsItsRecordsTable(): void
+    {
+        \WpStub::$multisite = true;
+        \WpStub::$sites = [1, 2, 3];
+        $GLOBALS['wpdb'] = new \wpdb();
+        $this->plugin->hooks();
+        // What core's wp_uninitialize_site() does for site 3.
+        $core = ['posts' => 'wp_3_posts', 'options' => 'wp_3_options'];
+        $tables = apply_filters('wpmu_drop_tables', $core, 3);
+        self::assertSame('wp_3_editor_ai_sidebar_records', $tables['editor_ai_sidebar_records']);
+        self::assertSame('wp_3_posts', $tables['posts'], 'core tables are kept in the list');
+        self::assertNotContains('wp_editor_ai_sidebar_records', $tables, 'the main site table is untouched');
+        self::assertNotContains('wp_2_editor_ai_sidebar_records', $tables, 'another site is untouched');
+        self::assertSame('not a list', $this->plugin->onDropTables('not a list', 3));
+    }
+
+    public function testNetworkUninstallDropsTablesLeftByDeletedSites(): void
+    {
+        \WpStub::$multisite = true;
+        \WpStub::$sites = [1, 2];
+        $GLOBALS['wpdb'] = new class () extends \wpdb {
+            public function get_results(string $query, string $output = 'OBJECT'): array
+            {
+                $this->queries[] = $query;
+                if (!str_starts_with($query, 'SHOW TABLES')) {
+                    return [];
+                }
+                return array_map(static fn (string $t): array => ['t' => $t], [
+                    'wp_7_editor_ai_sidebar_records',
+                    'wp_7_other_editor_ai_sidebar_records',
+                    'wp_x_editor_ai_sidebar_records',
+                ]);
+            }
+        };
+        Uninstaller::run();
+        $drops = array_values(array_filter($GLOBALS['wpdb']->queries, static fn (string $q): bool => str_starts_with($q, 'DROP TABLE')));
+        self::assertSame([
+            'DROP TABLE IF EXISTS `wp_editor_ai_sidebar_records`',
+            'DROP TABLE IF EXISTS `wp_2_editor_ai_sidebar_records`',
+            'DROP TABLE IF EXISTS `wp_7_editor_ai_sidebar_records`',
+        ], $drops);
+        self::assertContains("SHOW TABLES LIKE 'wp\\\\_%\\\\_editor\\\\_ai\\\\_sidebar\\\\_records'", $GLOBALS['wpdb']->queries);
+    }
+
     public function testActivationInstallsOnEverySiteOfANetwork(): void
     {
         \WpStub::$multisite = true;

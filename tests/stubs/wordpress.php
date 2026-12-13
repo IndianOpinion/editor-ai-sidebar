@@ -865,6 +865,21 @@ class wpdb
         return null;
     }
 
+    /**
+     * First column of every row, as core's get_col() with the default offset.
+     *
+     * @return array<int, mixed>
+     */
+    public function get_col(string $query): array
+    {
+        $out = [];
+        foreach ($this->get_results($query, 'ARRAY_A') as $row) {
+            $row = (array) $row;
+            $out[] = array_values($row)[0] ?? null;
+        }
+        return $out;
+    }
+
     public function esc_like(string $text): string
     {
         return addcslashes($text, '_%\\');
@@ -873,6 +888,12 @@ class wpdb
     public function get_charset_collate(): string
     {
         return 'DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci';
+    }
+
+    public function get_blog_prefix(?int $id = null): string
+    {
+        $id = $id ?? WpStub::$blogId;
+        return $id === 1 ? $this->base_prefix : $this->base_prefix . $id . '_';
     }
 
     public function set_blog(int $id): void
