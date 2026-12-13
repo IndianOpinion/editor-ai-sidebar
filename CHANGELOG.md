@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The schema version is stamped only when the table has every column (`SHOW COLUMNS`), not merely when the table exists. A failed or partial upgrade (DDL refused, the process killed, dbDelta skipping a column) now keeps the old version, so the next admin or REST load retries instead of leaving a column missing for good (#21).
+
 ### Changed
 
 - README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` source with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's plugins folder rather than `vendor/`: allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root (#8).

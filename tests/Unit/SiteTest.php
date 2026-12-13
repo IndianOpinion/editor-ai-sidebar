@@ -55,18 +55,89 @@ final class SiteTest extends TestCase
         self::assertStringContainsString('`wp_2_editor_ai_sidebar_records`', $db->queries[1]);
     }
 
-    public function testActivationInstallsOnEverySiteOfANetwork(): void
+    /**
+     * A wpdb that answers SHOW TABLES and SHOW COLUMNS like MySQL would for
+     * a table lacking $missing columns. With $failDdl, CREATE and ALTER
+     * statements change nothing, as when the database refuses DDL.
+     *
+     * @param array<int, string> $missing
+     */
+    private static function schemaDb(array $missing = [], bool $failDdl = false): \wpdb
     {
-        \WpStub::$multisite = true;
-        \WpStub::$sites = [1, 2, 3];
-        $GLOBALS['wpdb'] = new class () extends \wpdb {
+        return new class ($missing, $failDdl) extends \wpdb {
+            /** @param array<int, string> $missing */
+            public function __construct(public array $missing, public bool $failDdl)
+            {
+            }
+
+            public function query(string $query): int|bool
+            {
+                $this->queries[] = $query;
+                if (!$this->failDdl && str_starts_with($query, 'CREATE TABLE')) {
+                    $this->missing = [];
+                }
+                return 0;
+            }
+
             public function get_var(string $query): mixed
             {
                 $this->queries[] = $query;
                 preg_match("/LIKE '([^']+)'/", $query, $m);
                 return stripslashes(stripslashes($m[1] ?? ''));
             }
+
+            public function get_results(string $query, string $output = 'OBJECT'): array
+            {
+                $this->queries[] = $query;
+                if (!str_starts_with($query, 'SHOW COLUMNS')) {
+                    return [];
+                }
+                $rows = [];
+                foreach (array_diff(Schema::columns(), $this->missing) as $column) {
+                    $rows[] = ['Field' => $column];
+                }
+                return $rows;
+            }
         };
+    }
+
+    public function testColumnListMatchesTheCreateStatement(): void
+    {
+        preg_match_all('/^  ([a-z_]+) /m', Schema::createSql(new \wpdb()), $m);
+        self::assertSame(Schema::columns(), $m[1]);
+    }
+
+    public function testAFailedUpgradeKeepsTheOldVersionAndIsRetried(): void
+    {
+        // The reported case: an old schema without `hits`, and DDL refused.
+        update_option(Schema::VERSION_OPTION, 0);
+        $db = self::schemaDb(['hits'], true);
+        $GLOBALS['wpdb'] = $db; // dbDelta() runs against the global.
+        Schema::maybeInstall($db);
+        self::assertSame(0, get_option(Schema::VERSION_OPTION), 'not stamped while a column is missing');
+        self::assertSame(['hits'], Schema::missingColumns($db));
+
+        // DDL works again: the next load adds the column, then stamps.
+        $db->failDdl = false;
+        Schema::maybeInstall($db);
+        self::assertSame([], Schema::missingColumns($db));
+        self::assertSame(Schema::VERSION, get_option(Schema::VERSION_OPTION));
+    }
+
+    public function testAMissingTableIsNotStamped(): void
+    {
+        $db = new \wpdb();
+        $GLOBALS['wpdb'] = $db;
+        self::assertFalse(Schema::install($db));
+        self::assertFalse(get_option(Schema::VERSION_OPTION));
+        self::assertSame(Schema::columns(), Schema::missingColumns($db));
+    }
+
+    public function testActivationInstallsOnEverySiteOfANetwork(): void
+    {
+        \WpStub::$multisite = true;
+        \WpStub::$sites = [1, 2, 3];
+        $GLOBALS['wpdb'] = self::schemaDb();
         Plugin::activate(true);
         $creates = array_values(array_filter($GLOBALS['wpdb']->queries, static fn (string $q): bool => str_starts_with($q, 'CREATE TABLE')));
         self::assertCount(3, $creates);
