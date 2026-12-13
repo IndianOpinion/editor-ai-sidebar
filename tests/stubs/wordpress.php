@@ -37,6 +37,8 @@ final class WpStub
     /** @var int[] */
     public static array $sites = [1];
     public static int $userId = 0;
+    /** @var array<string, int> email => user id */
+    public static array $emails = [];
     /** @var array<int, array<string, bool|callable>> user => cap => bool or fn(args) */
     public static array $caps = [];
     /** @var array<int, WP_Post> */
@@ -78,6 +80,7 @@ final class WpStub
         self::$multisite = false;
         self::$sites = [1];
         self::$userId = 0;
+        self::$emails = [];
         self::$caps = [];
         self::$posts = [];
         self::$meta = [];
@@ -481,6 +484,21 @@ function load_plugin_textdomain(string $domain, bool $deprecated = false, string
 function get_current_user_id(): int
 {
     return WpStub::$userId;
+}
+
+class WP_User
+{
+    public function __construct(public int $ID = 0, public string $user_email = '')
+    {
+    }
+}
+
+function get_user_by(string $field, int|string $value): WP_User|false
+{
+    if ($field === 'email' && isset(WpStub::$emails[(string) $value])) {
+        return new WP_User(WpStub::$emails[(string) $value], (string) $value);
+    }
+    return false;
 }
 
 function wp_set_current_user(int $id): void

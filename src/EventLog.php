@@ -76,6 +76,44 @@ final class EventLog
     }
 
     /**
+     * Entries about one user, oldest first. User 0 has none.
+     *
+     * @return array<int, array{time: int, event: string, action_id: string, post_id: int, user_id: int, result_id: string, code: string, detail: string}>
+     */
+    public function forUser(int $userId): array
+    {
+        if ($userId < 1) {
+            return [];
+        }
+        return array_values(array_filter($this->all(), static fn (array $entry): bool => $entry['user_id'] === $userId));
+    }
+
+    /**
+     * Detach a user from the log: their entries keep the event, action,
+     * post and code, so the per-action counts stay right, but lose the
+     * user id and the detail text. Returns the number of entries changed.
+     */
+    public function anonymiseUser(int $userId): int
+    {
+        if ($userId < 1) {
+            return 0;
+        }
+        $entries = $this->all();
+        $changed = 0;
+        foreach ($entries as $i => $entry) {
+            if ($entry['user_id'] === $userId) {
+                $entries[$i]['user_id'] = 0;
+                $entries[$i]['detail'] = '';
+                $changed++;
+            }
+        }
+        if ($changed > 0) {
+            update_option(self::OPTION, $entries, false);
+        }
+        return $changed;
+    }
+
+    /**
      * Applies and failures per action over the log window.
      *
      * @return array<string, array{applied: int, failed: int}>

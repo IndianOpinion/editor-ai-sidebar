@@ -152,4 +152,26 @@ final class MemoryRecordStore implements RecordStore
     {
         return array_filter($this->table(), static fn (array $row): bool => $row['kind'] === self::RESULT);
     }
+
+    public function forUser(int $userId, int $limit, int $offset): array
+    {
+        if ($userId < 1) {
+            return [];
+        }
+        $out = array_values(array_filter($this->table(), static fn (array $row): bool => $row['user_id'] === $userId));
+        usort($out, static fn (array $a, array $b): int => [$a['created_at'], $a['id']] <=> [$b['created_at'], $b['id']]);
+        /** @phpstan-ignore return.type */
+        return array_slice($out, max(0, $offset), max(0, $limit));
+    }
+
+    public function deleteForUser(int $userId): int
+    {
+        if ($userId < 1) {
+            return 0;
+        }
+        $table = &$this->table();
+        $before = count($table);
+        $table = array_filter($table, static fn (array $row): bool => $row['user_id'] !== $userId);
+        return $before - count($table);
+    }
 }

@@ -60,6 +60,21 @@ final class DbRecordStoreTest extends TestCase
         self::assertNull($this->store->find(strtoupper($id), RecordStore::RESULT), 'ids compare exactly');
     }
 
+    public function testForUserAndDeleteForUser(): void
+    {
+        $this->store->insert('b-result', RecordStore::RESULT, 5, 10, 'p/a', [], '', 200, 900);
+        $this->store->insert('a-job', RecordStore::JOB, 5, 11, 'p/a', [], '', 100, 900);
+        $this->store->insert('other', RecordStore::RESULT, 6, 10, 'p/a', [], '', 100, 900);
+        $this->store->incrementCounter('cap-x', 'p/a', 10, 100, 900);
+        self::assertSame(['a-job', 'b-result'], array_column($this->store->forUser(5, 10, 0), 'id'));
+        self::assertSame(['b-result'], array_column($this->store->forUser(5, 1, 1), 'id'));
+        self::assertSame([], $this->store->forUser(0, 10, 0), 'counter rows belong to nobody');
+        self::assertSame(2, $this->store->deleteForUser(5));
+        self::assertSame(0, $this->store->deleteForUser(0));
+        self::assertNotNull($this->store->find('other', RecordStore::RESULT));
+        self::assertSame(1, $this->store->counter('cap-x'));
+    }
+
     public function testClaimIsSingleWinner(): void
     {
         $id = bin2hex(random_bytes(16));

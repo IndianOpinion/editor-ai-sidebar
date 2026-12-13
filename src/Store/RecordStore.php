@@ -85,4 +85,18 @@ interface RecordStore
      * Delete rows whose expiry has passed. Returns the number removed.
      */
     public function purgeExpired(int $now): int;
+
+    /**
+     * Records a user owns, oldest first, for the personal data exporter.
+     * User 0 owns nothing: counter rows are not anyone's.
+     *
+     * @return array<int, array{id: string, kind: string, user_id: int, post_id: int, action_id: string, data: array<string, mixed>, context_hash: string, created_at: int, expires_at: int, used: bool}>
+     */
+    public function forUser(int $userId, int $limit, int $offset): array;
+
+    /**
+     * Delete every record a user owns, for the personal data eraser and
+     * user deletion. Returns the number removed; 0 for user 0.
+     */
+    public function deleteForUser(int $userId): int;
 }
