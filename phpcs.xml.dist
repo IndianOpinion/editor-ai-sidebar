@@ -5,6 +5,7 @@
     <file>src</file>
     <file>examples</file>
     <file>tests</file>
+    <file>bin</file>
     <file>editor-ai-sidebar.php</file>
     <file>uninstall.php</file>
     <file>mu-plugin</file>

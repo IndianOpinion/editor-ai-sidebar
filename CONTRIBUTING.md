@@ -22,6 +22,7 @@ npm test              # sidebar scripts, Node's built-in test runner, no depende
 composer analyse      # PHPStan, level 8
 composer lint         # PHP_CodeSniffer: PSR-12 plus WordPress security sniffs
 composer check        # all three PHP checks
+composer pot          # rewrite languages/editor-ai-sidebar.pot after changing a string
 ```
 
 The MySQL integration test is skipped unless `EDITOR_AI_SIDEBAR_TEST_MYSQL` is set to `host:port` or a socket path for a server where `root` has no password. It creates and uses a database named `editor_ai_sidebar_test`.

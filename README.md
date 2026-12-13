@@ -203,6 +203,8 @@ composer check        # phpcs, phpstan, phpunit
 npm test              # sidebar script tests (Node 20 or later, no dependencies)
 ```
 
+Translations: `languages/editor-ai-sidebar.pot` is the template for every string in PHP and in the sidebar scripts. After changing a string, run `composer pot`; a unit test fails while the template is out of date. Put `editor-ai-sidebar-<locale>.mo` and the script JSON files from `wp i18n make-json` in `languages/`, or in `wp-content/languages/plugins/`.
+
 The MySQL integration test runs when `EDITOR_AI_SIDEBAR_TEST_MYSQL` points at a server (`host:port` or a socket path, user `root`, no password).
 
 ## Contributing
