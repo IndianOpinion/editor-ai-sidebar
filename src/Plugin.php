@@ -105,6 +105,7 @@ final class Plugin
         add_action('admin_init', [$this, 'onAdminInit']);
         add_action(self::PURGE_HOOK, [$this, 'purge']);
         add_action('wp_initialize_site', [$this, 'onNewSite'], 20, 1);
+        add_filter('wpmu_drop_tables', [$this, 'onDropTables'], 10, 2);
         if (defined('WP_CLI') && constant('WP_CLI') && class_exists('\WP_CLI')) {
             \WP_CLI::add_command('editor-ai-sidebar', new Cli($this));
         }
@@ -156,6 +157,26 @@ final class Plugin
         switch_to_blog((int) $site->blog_id);
         $this->installForCurrentSite();
         restore_current_blog();
+    }
+
+    /**
+     * Site deletion on a network: core drops the tables in this list, so
+     * the site's records table goes with its posts and options. Runs when
+     * the plugin is loaded in the deleting request (network-active,
+     * must-use, or active on the main site). Uninstall drops any table a
+     * deletion left behind.
+     *
+     * @param mixed $tables Core's list, keyed by short table name.
+     * @return mixed
+     */
+    public function onDropTables(mixed $tables, int $siteId = 0): mixed
+    {
+        if (!is_array($tables) || $siteId < 1) {
+            return $tables;
+        }
+        global $wpdb;
+        $tables[Schema::TABLE] = $wpdb->get_blog_prefix($siteId) . Schema::TABLE;
+        return $tables;
     }
 
     public static function activate(bool $networkWide = false): void

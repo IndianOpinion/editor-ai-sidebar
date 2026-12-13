@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Multisite: deleting a site now drops that site's records table, through core's `wpmu_drop_tables` filter, when the plugin is loaded in the deleting request (network-active, must-use, or active on the main site). A network uninstall also drops records tables left by sites deleted while the plugin was not loaded, which the per-site loop could not reach (#20).
+
 ### Changed
 
 - README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` source with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's plugins folder rather than `vendor/`: allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root (#8).
