@@ -200,8 +200,12 @@ final class DbRecordStore implements RecordStore
             $limit,
             max(0, $offset)
         );
+        $rows = $this->db->get_results((string) $sql, ARRAY_A);
+        if (!is_array($rows)) {
+            return [];
+        }
         $out = [];
-        foreach ($this->db->get_results((string) $sql, ARRAY_A) as $row) {
+        foreach ($rows as $row) {
             if (is_array($row)) {
                 $out[] = self::hydrate($row);
             }
