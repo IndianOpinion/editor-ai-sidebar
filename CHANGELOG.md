@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- WP-CLI: `wp editor-ai-sidebar actions` takes `--user-id=<id>` instead of `--user=<id>`. The old name clashed with the WP-CLI global `--user`, so WP-CLI printed a warning on every command, including unrelated ones, while the plugin was active (#15).
+- WP-CLI: `wp help editor-ai-sidebar` no longer lists `actionRows` and `logRows`, which were row helpers and failed with a TypeError when run. They moved to an internal class, so only `actions` and `log` are subcommands (#16).
+
 ### Changed
 
 - README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` source with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's plugins folder rather than `vendor/`: allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root (#8).

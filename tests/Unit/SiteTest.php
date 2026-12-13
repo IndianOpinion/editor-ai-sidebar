@@ -6,6 +6,7 @@ namespace IndianOpinion\EditorAiSidebar\Tests\Unit;
 
 use IndianOpinion\EditorAiSidebar\AdminSettings;
 use IndianOpinion\EditorAiSidebar\Cli;
+use IndianOpinion\EditorAiSidebar\CliRows;
 use IndianOpinion\EditorAiSidebar\EventLog;
 use IndianOpinion\EditorAiSidebar\FatalGuard;
 use IndianOpinion\EditorAiSidebar\Plugin;
@@ -143,7 +144,7 @@ final class SiteTest extends TestCase
             $this->definition(['available' => static fn (): string => 'Not today.']),
             $this->definition(['id' => 'Bad/Id'])
         );
-        $cli = new Cli($this->plugin);
+        $cli = new CliRows($this->plugin);
         $rows = $cli->actionRows($this->post(), self::EDITOR);
         self::assertSame('test/headline', $rows[0]['id']);
         self::assertSame('no', $rows[0]['available']);
@@ -154,6 +155,36 @@ final class SiteTest extends TestCase
         $log = $cli->logRows(10);
         self::assertSame('applied', $log[0]['event']);
         self::assertSame(gmdate('Y-m-d H:i:s', 1_800_000_000), $log[0]['time']);
+    }
+
+    public function testOnlyTheDocumentedSubcommandsArePublic(): void
+    {
+        // WP-CLI registers every public method of the command class.
+        $methods = [];
+        foreach ((new \ReflectionClass(Cli::class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            if (!$method->isConstructor() && !str_starts_with($method->getName(), '__')) {
+                $methods[] = $method->getName();
+            }
+        }
+        sort($methods);
+        self::assertSame(['actions', 'log'], $methods);
+    }
+
+    public function testActionsTakesUserIdNotTheGlobalUserFlag(): void
+    {
+        $doc = (string) (new \ReflectionMethod(Cli::class, 'actions'))->getDocComment();
+        self::assertStringContainsString('[--user-id=<id>]', $doc);
+        self::assertStringNotContainsString('[--user=', $doc, 'WP-CLI warns on every command when a subcommand declares --user');
+
+        $this->provide($this->definition(['available' => static fn (): string => 'Not today.']));
+        $GLOBALS['wp_cli_printed'] = [];
+        wp_set_current_user(0);
+        (new Cli($this->plugin))->actions([], ['post' => (string) $this->post(), 'user-id' => (string) self::EDITOR, 'format' => 'json']);
+        self::assertSame(self::EDITOR, get_current_user_id());
+        $printed = $GLOBALS['wp_cli_printed'][0];
+        self::assertSame('json', $printed['format']);
+        self::assertSame('no', $printed['items'][0]['available']);
+        self::assertSame('Not today.', $printed['items'][0]['reason']);
     }
 
     public function testEventLogIsARingOf500(): void

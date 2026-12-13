@@ -650,7 +650,7 @@ or required.
 
 | Command | Effect |
 |---|---|
-| `wp editor-ai-sidebar actions [--post=<id>] [--user=<id>] [--format=table\|json]` | Lists registered actions, availability and rejections |
+| `wp editor-ai-sidebar actions [--post=<id>] [--user-id=<id>] [--format=table\|json]` | Lists registered actions, availability and rejections |
 | `wp editor-ai-sidebar log [--limit=<n>] [--format=table\|json]` | Prints the event log |
 
 There is no CLI to run or apply an action. Apply needs a human click.
