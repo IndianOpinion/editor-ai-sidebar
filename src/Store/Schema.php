@@ -51,16 +51,50 @@ final class Schema
         self::install($db);
     }
 
-    public static function install(\wpdb $db): void
+    /**
+     * Run dbDelta, then stamp the version only when the table and every
+     * column exist. A failed or partial upgrade (DDL refused, the process
+     * killed, dbDelta skipping a column) leaves the old version, so the
+     * next admin or REST load tries again.
+     *
+     * @return bool Whether the schema is complete and the version stamped.
+     */
+    public static function install(\wpdb $db): bool
     {
         if (!function_exists('dbDelta')) {
             require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         }
         dbDelta(self::createSql($db));
-        $found = $db->get_var((string) $db->prepare('SHOW TABLES LIKE %s', $db->esc_like(self::table($db))));
-        if ($found === self::table($db)) {
-            update_option(self::VERSION_OPTION, self::VERSION, true);
+        if (self::missingColumns($db) !== []) {
+            return false;
         }
+        update_option(self::VERSION_OPTION, self::VERSION, true);
+        return true;
+    }
+
+    /**
+     * Columns of the create statement.
+     *
+     * @return array<int, string>
+     */
+    public static function columns(): array
+    {
+        return ['id', 'kind', 'user_id', 'post_id', 'action_id', 'data', 'context_hash', 'created_at', 'expires_at', 'used', 'hits'];
+    }
+
+    /**
+     * Columns the table lacks; every column when the table is missing.
+     *
+     * @return array<int, string>
+     */
+    public static function missingColumns(\wpdb $db): array
+    {
+        $found = $db->get_var((string) $db->prepare('SHOW TABLES LIKE %s', $db->esc_like(self::table($db))));
+        if ($found !== self::table($db)) {
+            return self::columns();
+        }
+        $present = array_map('strtolower', array_map('strval', $db->get_col((string) $db->prepare('SHOW COLUMNS FROM %i', self::table($db)))));
+        return array_values(array_diff(self::columns(), $present));
     }
 
     public static function drop(\wpdb $db): void

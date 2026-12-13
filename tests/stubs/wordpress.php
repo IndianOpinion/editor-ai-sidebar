@@ -865,6 +865,21 @@ class wpdb
         return null;
     }
 
+    /**
+     * First column of every row, as core's get_col() with the default offset.
+     *
+     * @return array<int, mixed>
+     */
+    public function get_col(string $query): array
+    {
+        $out = [];
+        foreach ($this->get_results($query, 'ARRAY_A') as $row) {
+            $row = (array) $row;
+            $out[] = array_values($row)[0] ?? null;
+        }
+        return $out;
+    }
+
     public function esc_like(string $text): string
     {
         return addcslashes($text, '_%\\');
