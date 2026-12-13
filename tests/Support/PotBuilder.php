@@ -13,8 +13,9 @@ namespace IndianOpinion\EditorAiSidebar\Tests\Support;
  * whose text and domain are string literals, read with the PHP tokenizer.
  * JavaScript: `__('text', d)` calls in assets/js, where `d` holds the
  * text domain. The plugin header supplies the name, description and URIs,
- * as `wp i18n make-pot` does. The output has no creation date, so it only
- * changes when a string does.
+ * as `wp i18n make-pot` does. References name the file without a line
+ * number and there is no creation date, so the template only changes when
+ * a string is added, removed or moved to another file.
  */
 final class PotBuilder
 {
@@ -25,6 +26,9 @@ final class PotBuilder
     /** @var array<string, array{refs: array<int, string>, comments: array<int, string>}> */
     private array $entries = [];
 
+    /** Translated call sites found in PHP and scripts, for tests. */
+    private int $callSites = 0;
+
     public function __construct(private readonly string $root)
     {
     }
@@ -32,6 +36,7 @@ final class PotBuilder
     public function build(): string
     {
         $this->entries = [];
+        $this->callSites = 0;
         $header = $this->pluginHeader();
         foreach (['Plugin Name', 'Plugin URI', 'Description', 'Author', 'Author URI'] as $field) {
             if (($header[$field] ?? '') !== '') {
@@ -67,6 +72,12 @@ final class PotBuilder
             $out .= 'msgid ' . self::quote($msgid) . "\n" . "msgstr \"\"\n";
         }
         return $out;
+    }
+
+    public function callSites(): int
+    {
+        $this->build();
+        return $this->callSites;
     }
 
     /**
@@ -197,8 +208,11 @@ final class PotBuilder
 
     private function add(string $msgid, string $file, int $line, ?string $comment): void
     {
+        if ($line > 0) {
+            $this->callSites++;
+        }
         $this->entries[$msgid] ??= ['refs' => [], 'comments' => []];
-        $this->entries[$msgid]['refs'][] = $line > 0 ? $file . ':' . $line : $file;
+        $this->entries[$msgid]['refs'][] = $file;
         if ($comment !== null) {
             $this->entries[$msgid]['comments'][] = $comment;
         }

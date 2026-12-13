@@ -35,30 +35,30 @@ final class TranslationTest extends TestCase
         $pot = (string) file_get_contents(self::root() . '/languages/editor-ai-sidebar.pot');
         self::assertStringContainsString("\"X-Domain: editor-ai-sidebar\\n\"", $pot);
         self::assertStringContainsString("#. Plugin Name of the plugin\n", $pot);
-        self::assertStringContainsString("#. translators: %s: action label\n#: src/AdminSettings.php:", $pot);
+        self::assertStringContainsString("#. translators: %s: action label\n#: src/AdminSettings.php\n", $pot);
         self::assertStringContainsString("#, php-format\nmsgid \"Switch off %s\"\n", $pot);
-        self::assertMatchesRegularExpression('/#: assets\/js\/view\.js:\d+\nmsgid "Approve"\n/', $pot);
+        self::assertStringContainsString("#: assets/js/view.js\nmsgid \"Approve\"\n", $pot);
 
         $ids = (new PotBuilder(self::root()))->msgids();
         self::assertSame(count($ids), count(array_unique($ids)));
         self::assertContains('AI actions', $ids);
     }
 
-    public function testEveryTranslatedPhpCallIsInTheTemplate(): void
+    public function testEveryTranslatedCallIsRead(): void
     {
-        // A second, cruder count: every call site with the text domain
-        // literal on the same or the next line has a reference.
-        $pot = (string) file_get_contents(self::root() . '/languages/editor-ai-sidebar.pot');
+        // A second, cruder count over the same files: every line that
+        // opens a translation call. The tokenizer must find each one.
         $sites = 0;
-        foreach (['src/AdminSettings.php', 'src/Rest.php', 'src/Service.php', 'src/Privacy.php', 'src/Plugin.php'] as $file) {
-            foreach (file(self::root() . '/' . $file) ?: [] as $n => $line) {
-                if (preg_match('/\b(__|esc_html__|esc_attr__)\(/', $line) === 1) {
-                    $sites++;
-                    self::assertStringContainsString($file . ':' . ($n + 1), $pot);
-                }
-            }
+        $files = array_merge(
+            glob(self::root() . '/src/*.php') ?: [],
+            glob(self::root() . '/src/*/*.php') ?: [],
+            glob(self::root() . '/assets/js/*.js') ?: []
+        );
+        foreach ($files as $file) {
+            $sites += preg_match_all('/\b(__|_e|esc_html__|esc_html_e|esc_attr__|esc_attr_e)\(/', (string) file_get_contents($file));
         }
-        self::assertGreaterThan(10, $sites);
+        self::assertGreaterThan(50, $sites);
+        self::assertSame($sites, (new PotBuilder(self::root()))->callSites());
     }
 
     public function testScriptTranslationsLoadFromThePluginLanguagesFolder(): void
