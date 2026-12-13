@@ -37,6 +37,8 @@ final class WpStub
     /** @var int[] */
     public static array $sites = [1];
     public static int $userId = 0;
+    /** @var array<string, array{0: string, 1: string}> handle => [domain, path] */
+    public static array $scriptTranslations = [];
     /** @var array<int, array<string, bool|callable>> user => cap => bool or fn(args) */
     public static array $caps = [];
     /** @var array<int, WP_Post> */
@@ -78,6 +80,7 @@ final class WpStub
         self::$multisite = false;
         self::$sites = [1];
         self::$userId = 0;
+        self::$scriptTranslations = [];
         self::$caps = [];
         self::$posts = [];
         self::$meta = [];
@@ -682,6 +685,7 @@ function wp_add_inline_script(string $handle, string $data, string $position = '
 
 function wp_set_script_translations(string $handle, string $domain = 'default', string $path = ''): bool
 {
+    WpStub::$scriptTranslations[$handle] = [$domain, $path];
     return true;
 }
 

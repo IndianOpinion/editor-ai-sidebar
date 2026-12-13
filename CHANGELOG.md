@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `languages/editor-ai-sidebar.pot`, the translation template for every string in PHP, in the sidebar scripts and in the plugin header, and `composer pot` to rebuild it without WordPress or WP-CLI. A unit test fails when the template is out of date (#17).
+
+### Fixed
+
+- Script translations are now looked up in the plugin's own `languages/` folder before `wp-content/languages/plugins/`, so JSON files shipped with the plugin load (#17).
+
 ### Changed
 
 - README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` source with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's plugins folder rather than `vendor/`: allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root (#8).

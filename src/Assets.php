@@ -84,7 +84,9 @@ final class Assets
             'window.editorAiSidebarConfig = ' . wp_json_encode($config) . ';',
             'before'
         );
-        wp_set_script_translations('editor-ai-sidebar', 'editor-ai-sidebar');
-        wp_set_script_translations('editor-ai-sidebar-view', 'editor-ai-sidebar');
+        // The plugin's own languages folder first, then wp-content/languages.
+        $languages = dirname($this->plugin->file()) . '/languages';
+        wp_set_script_translations('editor-ai-sidebar', 'editor-ai-sidebar', $languages);
+        wp_set_script_translations('editor-ai-sidebar-view', 'editor-ai-sidebar', $languages);
     }
 }

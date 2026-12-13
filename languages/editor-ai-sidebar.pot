@@ -1,0 +1,436 @@
+# Copyright (c) 2026 Indian Opinion
+# This file is distributed under the MIT licence.
+msgid ""
+msgstr ""
+"Project-Id-Version: Editor AI Sidebar 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/IndianOpinion/editor-ai-sidebar/issues\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: editor-ai-sidebar\n"
+
+#. Plugin Name of the plugin
+#: editor-ai-sidebar.php src/Privacy.php
+msgid "Editor AI Sidebar"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: editor-ai-sidebar.php
+msgid "https://github.com/IndianOpinion/editor-ai-sidebar"
+msgstr ""
+
+#. Description of the plugin
+#: editor-ai-sidebar.php
+msgid "One block-editor sidebar for AI actions. Each action calls a server endpoint and shows its result for approval before anything is written. Makes no model calls of its own."
+msgstr ""
+
+#. Author of the plugin
+#: editor-ai-sidebar.php
+msgid "Indian Opinion"
+msgstr ""
+
+#. Author URI of the plugin
+#: editor-ai-sidebar.php
+msgid "https://indianopinion.org"
+msgstr ""
+
+#: src/AdminSettings.php src/Plugin.php
+msgid "AI actions"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Sidebar"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Registered actions"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Rejected definitions"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "One sidebar in the block editor for the AI actions other plugins provide. Nothing is written to a post until an editor approves a result."
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "The EDITOR_AI_SIDEBAR_DISABLED constant is set, so the sidebar is off whatever this page says."
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Show the AI actions sidebar in the block editor"
+msgstr ""
+
+#: src/AdminSettings.php assets/js/view.js
+msgid "No AI actions are installed."
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Switch off"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Action"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Provider"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Mode"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Targets"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Applied"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Failed"
+msgstr ""
+
+#. translators: %s: action label
+#: src/AdminSettings.php
+#, php-format
+msgid "Switch off %s"
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "Counts cover the event log window (the latest 500 events)."
+msgstr ""
+
+#: src/AdminSettings.php
+msgid "None."
+msgstr ""
+
+#: src/Messages.php assets/js/view.js
+msgid "This action failed. The site log has details."
+msgstr ""
+
+#: src/Messages.php
+msgid "AI actions are switched off on this site."
+msgstr ""
+
+#: src/Messages.php
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: src/Messages.php
+msgid "This post no longer exists."
+msgstr ""
+
+#: src/Messages.php
+msgid "This action is not installed for this kind of content."
+msgstr ""
+
+#: src/Messages.php
+msgid "The site owner has switched this action off."
+msgstr ""
+
+#: src/Messages.php
+msgid "Select a block this action works on, then try again."
+msgstr ""
+
+#: src/Messages.php
+msgid "The request did not match what this action needs. Reload the editor and try again."
+msgstr ""
+
+#: src/Messages.php assets/js/view.js
+msgid "This post is too long for this action."
+msgstr ""
+
+#: src/Messages.php assets/js/view.js
+msgid "Too many runs in a short time. Wait a little and try again."
+msgstr ""
+
+#: src/Messages.php
+msgid "This action has reached its daily limit on this site. Try again tomorrow."
+msgstr ""
+
+#: src/Messages.php
+msgid "This action is already running for this post."
+msgstr ""
+
+#: src/Messages.php
+msgid "The run was cancelled."
+msgstr ""
+
+#: src/Messages.php
+msgid "This action changed the post before approval, so its result was thrown away. The site log has details."
+msgstr ""
+
+#: src/Messages.php
+msgid "This action returned something the sidebar cannot show. The site log has details."
+msgstr ""
+
+#: src/Messages.php assets/js/view.js
+msgid "This result is no longer available. Run the action again."
+msgstr ""
+
+#: src/Messages.php
+msgid "Only the person who ran this action can approve its result."
+msgstr ""
+
+#: src/Messages.php
+msgid "This result was made for a different post or action."
+msgstr ""
+
+#: src/Messages.php
+msgid "This result has already been used. Run the action again."
+msgstr ""
+
+#: src/Messages.php
+msgid "That suggestion is not part of this result."
+msgstr ""
+
+#: src/Messages.php
+msgid "The plugin that made this result is no longer active."
+msgstr ""
+
+#: src/Messages.php
+msgid "Nothing was written: the request did not carry an approval."
+msgstr ""
+
+#: src/Messages.php
+msgid "The value differs from the suggestion and this action does not allow edits."
+msgstr ""
+
+#: src/Messages.php
+msgid "The edited value is empty or too long."
+msgstr ""
+
+#: src/Messages.php assets/js/view.js
+msgid "The post has changed since this result was made."
+msgstr ""
+
+#: src/Messages.php
+msgid "Another user is editing this post."
+msgstr ""
+
+#: src/Messages.php assets/js/view.js
+msgid "Something went wrong. Try again."
+msgstr ""
+
+#: src/Privacy.php
+msgid "The AI actions installed on this site may send the content of a post that is being edited to the services their providers use. Editor AI Sidebar itself sends nothing anywhere: it shows the buttons and keeps short-lived records of each suggestion so an editor can approve it."
+msgstr ""
+
+#: src/Service.php
+msgid "You do not have permission to run this action."
+msgstr ""
+
+#: src/Service.php
+msgid "This action is not available right now."
+msgstr ""
+
+#: src/Service.php
+msgid "The site could not store this result. Try again."
+msgstr ""
+
+#: assets/js/view.js
+msgid "Approve"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Save and approve"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Edit"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Copy"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Cancel"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Dismiss"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Refresh"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Show all"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Show less"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Working..."
+msgstr ""
+
+#: assets/js/view.js
+msgid "Loading actions..."
+msgstr ""
+
+#: assets/js/view.js
+msgid "How to add AI actions"
+msgstr ""
+
+#: assets/js/view.js
+msgid "No AI actions apply to this kind of content."
+msgstr ""
+
+#: assets/js/view.js
+msgid "No suggestions this time."
+msgstr ""
+
+#: assets/js/view.js
+msgid "This took too long. Try again, or ask the site owner to switch this action to queued mode."
+msgstr ""
+
+#: assets/js/view.js
+msgid "Your session has expired. Save your work and reload the editor."
+msgstr ""
+
+#: assets/js/view.js
+msgid "The site could not be reached. Check your connection and try again."
+msgstr ""
+
+#: assets/js/view.js
+#, php-format
+msgid "Too many runs in a short time. Try again in %d seconds."
+msgstr ""
+
+#: assets/js/view.js
+msgid "Applied to the editor. Save the post to keep it."
+msgstr ""
+
+#: assets/js/view.js
+msgid "Done."
+msgstr ""
+
+#: assets/js/view.js
+msgid "Copied to the clipboard."
+msgstr ""
+
+#: assets/js/view.js
+msgid "The block this was made for is gone."
+msgstr ""
+
+#: assets/js/view.js
+msgid "The editor cannot apply this result. Ask the site owner to check the action."
+msgstr ""
+
+#: assets/js/view.js
+msgid "Switch to the visual editor to insert blocks."
+msgstr ""
+
+#: assets/js/view.js
+msgid "The post could not be saved, so nothing was approved."
+msgstr ""
+
+#: assets/js/view.js
+msgid "You can view this but an editor must approve it."
+msgstr ""
+
+#: assets/js/view.js
+msgid "Apply anyway"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Run again"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Replace"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Current"
+msgstr ""
+
+#: assets/js/view.js
+msgid "New"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Warning"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Replace the current title?"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Replace the current excerpt?"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Replace the current value?"
+msgstr ""
+
+#: assets/js/view.js
+#, php-format
+msgid "Select a block of type %s"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Select an image block"
+msgstr ""
+
+#: assets/js/view.js
+#, php-format
+msgid "%1$s %2$d of %3$d"
+msgstr ""
+
+#: assets/js/view.js
+#, php-format
+msgid "Made at %s"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Expires in less than a minute"
+msgstr ""
+
+#: assets/js/view.js
+#, php-format
+msgid "Expires in %d min"
+msgstr ""
+
+#: assets/js/view.js
+#, php-format
+msgid "%s: result ready."
+msgstr ""
+
+#: assets/js/view.js
+#, php-format
+msgid "%1$d of %2$d characters"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Summary"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Headlines"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Meta"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Alt text"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Translation"
+msgstr ""
+
+#: assets/js/view.js
+msgid "Other"
+msgstr ""
