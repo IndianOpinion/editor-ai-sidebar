@@ -26,7 +26,7 @@ the PRD left room.
 | `Settings.php`, `AdminSettings.php` | The settings option and the "AI actions" section on Settings, Writing |
 | `Assets.php` | Enqueues the scripts in the post editor only, with an inline config |
 | `Cli.php` | `wp editor-ai-sidebar actions` and `log` |
-| `Privacy.php` | Suggested privacy policy text |
+| `Privacy.php` | Suggested privacy policy text; personal data exporter and eraser; forgets a deleted user |
 | `Uninstaller.php` | Removes options, transients, cron and the table on every site |
 | `Messages.php` | Translated error messages, each saying what to do next |
 | Value objects | `RunRequest`, `Result`, `Item`, `Note`, `Pending`, `ApplyRequest`, `ApplyOutcome` |

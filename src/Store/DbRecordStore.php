@@ -188,6 +188,37 @@ final class DbRecordStore implements RecordStore
         return is_int($deleted) ? $deleted : 0;
     }
 
+    public function forUser(int $userId, int $limit, int $offset): array
+    {
+        if ($userId < 1 || $limit < 1) {
+            return [];
+        }
+        $sql = $this->db->prepare(
+            'SELECT * FROM %i WHERE user_id = %d ORDER BY created_at ASC, id ASC LIMIT %d OFFSET %d',
+            $this->table(),
+            $userId,
+            $limit,
+            max(0, $offset)
+        );
+        $out = [];
+        foreach ($this->db->get_results((string) $sql, ARRAY_A) as $row) {
+            if (is_array($row)) {
+                $out[] = self::hydrate($row);
+            }
+        }
+        return $out;
+    }
+
+    public function deleteForUser(int $userId): int
+    {
+        if ($userId < 1) {
+            return 0;
+        }
+        $sql = $this->db->prepare('DELETE FROM %i WHERE user_id = %d', $this->table(), $userId);
+        $deleted = $this->db->query((string) $sql);
+        return is_int($deleted) ? $deleted : 0;
+    }
+
     /**
      * @param array<mixed> $row
      * @return array{id: string, kind: string, user_id: int, post_id: int, action_id: string, data: array<string, mixed>, context_hash: string, created_at: int, expires_at: int, used: bool}

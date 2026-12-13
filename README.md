@@ -195,6 +195,8 @@ Every route answers with `Cache-Control: no-store` and `X-Editor-AI-Sidebar-Cont
 
 **Where is the log?** `wp editor-ai-sidebar log`, or the counts on Settings, Writing. It holds ids and codes only, never post text or model output.
 
+**What personal data does it keep, and how is it removed?** A user id on each short-lived record (results, queued jobs, run locks) and on each event log entry, plus a ten-minute rate-limit counter per user. Tools, Export Personal Data includes the user's records (ids, kinds, post, action, times) and their log entries. Tools, Erase Personal Data, and deleting the user, delete their records and rate-limit counter and remove the user id and detail text from their log entries; the entries stay, without the user, so the per-action counts stay right.
+
 ## Development
 
 ```sh

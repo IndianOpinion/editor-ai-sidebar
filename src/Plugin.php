@@ -105,6 +105,9 @@ final class Plugin
         add_action('admin_init', [$this, 'onAdminInit']);
         add_action(self::PURGE_HOOK, [$this, 'purge']);
         add_action('wp_initialize_site', [$this, 'onNewSite'], 20, 1);
+        add_filter('wp_privacy_personal_data_exporters', [Privacy::class, 'exporters']);
+        add_filter('wp_privacy_personal_data_erasers', [Privacy::class, 'erasers']);
+        add_action('deleted_user', [Privacy::class, 'forgetUser'], 10, 1);
         if (defined('WP_CLI') && constant('WP_CLI') && class_exists('\WP_CLI')) {
             \WP_CLI::add_command('editor-ai-sidebar', new Cli($this));
         }
