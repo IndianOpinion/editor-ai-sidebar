@@ -10,8 +10,15 @@ namespace IndianOpinion\EditorAiSidebar;
  */
 final class Cli
 {
-    public function __construct(private readonly Plugin $plugin)
+    private readonly CliRows $rows;
+
+    /**
+     * WP-CLI registers every public method of this class as a subcommand,
+     * so the row builders live in CliRows.
+     */
+    public function __construct(Plugin $plugin)
     {
+        $this->rows = new CliRows($plugin);
     }
 
     /**
@@ -22,8 +29,8 @@ final class Cli
      * [--post=<id>]
      * : Limit to actions for this post and show availability.
      *
-     * [--user=<id>]
-     * : Check availability as this user.
+     * [--user-id=<id>]
+     * : Check availability as this user. The WP-CLI global --user also works.
      *
      * [--format=<format>]
      * : table or json. Default table.
@@ -34,9 +41,9 @@ final class Cli
     public function actions(array $args, array $assoc): void
     {
         unset($args);
-        $rows = $this->actionRows(
+        $rows = $this->rows->actionRows(
             isset($assoc['post']) ? (int) $assoc['post'] : null,
-            isset($assoc['user']) ? (int) $assoc['user'] : null
+            isset($assoc['user-id']) ? (int) $assoc['user-id'] : null
         );
         \WP_CLI\Utils\format_items(
             self::format($assoc),
@@ -62,82 +69,12 @@ final class Cli
     public function log(array $args, array $assoc): void
     {
         unset($args);
-        $rows = $this->logRows(isset($assoc['limit']) ? (int) $assoc['limit'] : 50);
+        $rows = $this->rows->logRows(isset($assoc['limit']) ? (int) $assoc['limit'] : 50);
         \WP_CLI\Utils\format_items(
             self::format($assoc),
             $rows,
             ['time', 'event', 'action_id', 'post_id', 'user_id', 'result_id', 'code', 'detail']
         );
-    }
-
-    /**
-     * @return array<int, array<string, string>>
-     */
-    public function actionRows(?int $postId, ?int $userId): array
-    {
-        if ($userId !== null) {
-            wp_set_current_user($userId);
-        }
-        $registry = $this->plugin->registry();
-        $rows = [];
-        $definitions = $postId !== null ? $registry->enabledFor($postId) : $registry->all();
-        $availability = [];
-        if ($postId !== null) {
-            try {
-                foreach ($this->plugin->service()->listActions($postId, get_current_user_id()) as $descriptor) {
-                    $availability[(string) $descriptor['id']] = $descriptor;
-                }
-            } catch (ApiError $e) {
-                $availability = [];
-            }
-        }
-        foreach ($definitions as $id => $definition) {
-            $state = $availability[$id] ?? null;
-            $rows[] = [
-                'id' => $id,
-                'label' => $definition->label(),
-                'group' => $definition->group(),
-                'mode' => $definition->isServerMode() ? 'server' : 'editor:' . (string) $definition->operation(),
-                'targets' => implode(',', $definition->targets()),
-                'status' => $registry->isEnabled($definition, $postId ?? 0) ? 'enabled' : 'disabled',
-                'available' => $state === null ? '' : ($state['available'] ? 'yes' : 'no'),
-                'reason' => $state === null ? '' : (string) $state['reason'],
-            ];
-        }
-        foreach ($registry->rejections() as $rejection) {
-            $rows[] = [
-                'id' => $rejection['id'],
-                'label' => '',
-                'group' => '',
-                'mode' => '',
-                'targets' => '',
-                'status' => 'rejected:' . $rejection['reason'],
-                'available' => 'no',
-                'reason' => $rejection['plugin'],
-            ];
-        }
-        return $rows;
-    }
-
-    /**
-     * @return array<int, array<string, string>>
-     */
-    public function logRows(int $limit): array
-    {
-        $rows = [];
-        foreach ($this->plugin->log()->latest(max(1, $limit)) as $entry) {
-            $rows[] = [
-                'time' => gmdate('Y-m-d H:i:s', $entry['time']),
-                'event' => $entry['event'],
-                'action_id' => $entry['action_id'],
-                'post_id' => (string) $entry['post_id'],
-                'user_id' => (string) $entry['user_id'],
-                'result_id' => $entry['result_id'],
-                'code' => $entry['code'],
-                'detail' => $entry['detail'],
-            ];
-        }
-        return $rows;
     }
 
     /**

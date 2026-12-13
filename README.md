@@ -161,7 +161,7 @@ Actions fired: `editor_ai_sidebar_run_started`, `editor_ai_sidebar_result_issued
 
 PHP functions: `editor_ai_sidebar_actions($post_id = null, $user_id = null)`, `editor_ai_sidebar_rejected_definitions()`, `editor_ai_sidebar_contract_versions()`.
 
-WP-CLI: `wp editor-ai-sidebar actions [--post=<id>] [--user=<id>] [--format=table|json]` and `wp editor-ai-sidebar log [--limit=<n>] [--format=table|json]`. There is no command to run or apply an action: an apply needs a human click.
+WP-CLI: `wp editor-ai-sidebar actions [--post=<id>] [--user-id=<id>] [--format=table|json]` and `wp editor-ai-sidebar log [--limit=<n>] [--format=table|json]`. There is no command to run or apply an action: an apply needs a human click.
 
 ## How it works
 
