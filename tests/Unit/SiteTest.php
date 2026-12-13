@@ -55,6 +55,63 @@ final class SiteTest extends TestCase
         self::assertStringContainsString('`wp_2_editor_ai_sidebar_records`', $db->queries[1]);
     }
 
+    /**
+     * A wpdb whose SHOW TABLES finds the table, so an install stamps the version.
+     */
+    private function tableFindingDb(): \wpdb
+    {
+        return new class () extends \wpdb {
+            public function get_var(string $query): mixed
+            {
+                $this->queries[] = $query;
+                preg_match("/LIKE '([^']+)'/", $query, $m);
+                return stripslashes(stripslashes($m[1] ?? ''));
+            }
+        };
+    }
+
+    public function testAdminInitInstallsOnlyForAUserWhoCanManagePlugins(): void
+    {
+        $GLOBALS['wpdb'] = $this->tableFindingDb();
+        // Anonymous admin-ajax.php, an author's and an editor's admin page.
+        foreach ([0, self::AUTHOR, self::EDITOR] as $user) {
+            wp_set_current_user($user);
+            $this->plugin->onAdminInit();
+            self::assertFalse(get_option(Schema::VERSION_OPTION), 'user ' . $user);
+            self::assertFalse(wp_next_scheduled(Plugin::PURGE_HOOK), 'user ' . $user);
+        }
+        self::assertSame([], $GLOBALS['wpdb']->queries);
+
+        wp_set_current_user(self::ADMIN);
+        $this->plugin->onAdminInit();
+        self::assertSame(1, get_option(Schema::VERSION_OPTION));
+        self::assertNotFalse(wp_next_scheduled(Plugin::PURGE_HOOK));
+    }
+
+    public function testAnUnscheduledPurgeIsNotRescheduledByAnonymousRequests(): void
+    {
+        $GLOBALS['wpdb'] = $this->tableFindingDb();
+        Plugin::activate();
+        wp_clear_scheduled_hook(Plugin::PURGE_HOOK);
+        wp_set_current_user(0);
+        $this->plugin->onAdminInit();
+        $this->plugin->onRestInit();
+        self::assertFalse(wp_next_scheduled(Plugin::PURGE_HOOK));
+    }
+
+    public function testRestInitInstallsTheSchemaOnlyForSidebarUsers(): void
+    {
+        $GLOBALS['wpdb'] = $this->tableFindingDb();
+        wp_set_current_user(0);
+        $this->plugin->onRestInit();
+        self::assertFalse(get_option(Schema::VERSION_OPTION));
+
+        wp_set_current_user(self::EDITOR);
+        $this->plugin->onRestInit();
+        self::assertSame(1, get_option(Schema::VERSION_OPTION));
+        self::assertFalse(wp_next_scheduled(Plugin::PURGE_HOOK), 'only an administrator schedules the purge');
+    }
+
     public function testActivationInstallsOnEverySiteOfANetwork(): void
     {
         \WpStub::$multisite = true;

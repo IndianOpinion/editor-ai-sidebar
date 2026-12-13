@@ -77,6 +77,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
             'edit_others_posts' => true,
             'publish_posts' => true,
             'manage_options' => $admin,
+            'activate_plugins' => $admin,
         ];
     }
 
